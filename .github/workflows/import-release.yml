@@ -1,0 +1,71 @@
+name: Publish launcher binary update
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/import-release.yml]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tested launcher release tag
+        required: true
+        default: build-10
+permissions:
+  contents: write
+concurrency:
+  group: public-launcher-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SOURCE_REPO: timmiskiewicz-lab/ananaslauncher
+      RELEASE_TAG: ${{ inputs.tag || 'build-10' }}
+    steps:
+      - name: Download only the tested desktop binaries
+        env:
+          GH_TOKEN: ${{ secrets.SOURCE_RELEASE_READ_TOKEN || github.token }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^build-[0-9]+$ ]]
+          mkdir assets
+          gh release download "$RELEASE_TAG" --repo "$SOURCE_REPO" --dir assets \
+            --pattern 'AnanasLauncher-Setup-*-Windows-x64.exe' \
+            --pattern 'AnanasLauncher-*-Linux-x64.tar.gz' --pattern SHA256SUMS.txt
+          gh release view "$RELEASE_TAG" --repo "$SOURCE_REPO" --json body --jq .body > notes.txt
+      - name: Verify the binaries and restrict public assets
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib, re
+          folder = pathlib.Path('assets')
+          files = sorted(p for p in folder.iterdir() if p.name != 'SHA256SUMS.txt')
+          windows = [p for p in files if re.fullmatch(r'AnanasLauncher-Setup-[0-9.]+-Windows-x64\.exe', p.name)]
+          linux = [p for p in files if re.fullmatch(r'AnanasLauncher-[0-9.]+-Linux-x64\.tar\.gz', p.name)]
+          if len(files) != 2 or len(windows) != 1 or len(linux) != 1:
+              raise SystemExit('Expected only one Windows installer and one Linux binary.')
+          expected = {}
+          for line in (folder / 'SHA256SUMS.txt').read_text().splitlines():
+              match = re.fullmatch(r'([0-9a-f]{64})\s+\*?(?:\./)?([^/\\]+)', line)
+              if match:
+                  expected[match[2]] = match[1]
+          verified = []
+          for path in files:
+              with path.open('rb') as stream:
+                  digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+              if expected.get(path.name) != digest:
+                  raise SystemExit('Checksum mismatch: ' + path.name)
+              verified.append(digest + '  ' + path.name)
+          (folder / 'SHA256SUMS.txt').write_text('\n'.join(verified) + '\n')
+          print('Verified Windows + Linux + binary-only SHA256SUMS.txt')
+          PY
+      - name: Publish with this repository's own release permission
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" assets/*.exe assets/*-Linux-x64.tar.gz assets/SHA256SUMS.txt --clobber
+            gh release edit "$RELEASE_TAG" --notes-file notes.txt --latest
+          else
+            gh release create "$RELEASE_TAG" assets/*.exe assets/*-Linux-x64.tar.gz assets/SHA256SUMS.txt \
+              --target main --title "AnanasLauncher — $RELEASE_TAG" --notes-file notes.txt --latest
+          fi

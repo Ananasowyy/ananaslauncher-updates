@@ -6,6 +6,19 @@ Repozytorium przechowuje dystrybucje aplikacji, sumy SHA-256 i automatyzację pu
 
 Instalator aktualizuje istniejącą aplikację w jej dotychczasowym katalogu. Konta, profile, ustawienia i światy są zachowywane. Klienta w istniejącym profilu zaktualizujesz w zakładce AnanasClient przyciskiem „Aktualizuj / włącz klienta”; poprzedni JAR otrzyma kopię zapasową.
 
+## AnanasClient .7
+
+Wbudowany klient **0.37.0+ananas.7** dla **Fabric Minecraft 1.21.11** dodaje:
+
+- **StreamProof / Render** — osobne okno **Minecraft - Clean Stream**, które wybierasz do udostępnienia w Discord/OBS. Nie filtruje głównego okna ani całego pulpitu. Limit wynosi 5–60 FPS (domyślnie 30); dodatkowy render może obniżyć wydajność gry.
+- **Mob Tracers / Render** — lista typów mobów, linie, ESP, nazwy, kolor, grubość, limit widocznych oraz zasięg 4–512.
+
+Bez świata lub przy błędzie StreamProof wyświetla czerń albo zamyka okno. Po użyciu XRay w danym świecie obraz pozostaje czarny do ponownego wejścia z wyłączonym XRay. Ukrywanie nakładek nie cofa zmian stanu gry ani działań gracza.
+
+Test okna OpenGL na Windows i Linux/Xvfb z Mesa sprawdza klasę z dystrybuowanego JAR-a, obraz testowy, czarny obraz awaryjny i konteksty. Nie wykonano testu sceny Minecrafta ani transmisji w Discordzie. Test instalatora obejmuje aktualizację build-11 do nowej wersji, migrację klienta .6 → .7 i ponowną instalację bez utraty danych.
+
+W istniejącym profilu po aktualizacji launchera wybierz **AnanasClient → Aktualizuj / włącz klienta**.
+
 ## Aktualizacje w launcherze
 
 Przy starcie launcher sprawdza nowe wydania i pobiera je w tle. Na Windows aktualizację uruchamia przycisk **Ustawienia → Aktualizacje launchera → Zainstaluj i uruchom ponownie**. Na Linux dostępny jest folder pobranej paczki.

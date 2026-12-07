@@ -6,18 +6,26 @@ Repozytorium przechowuje dystrybucje aplikacji, sumy SHA-256 i automatyzację pu
 
 Instalator aktualizuje istniejącą aplikację w jej dotychczasowym katalogu. Konta, profile, ustawienia i światy są zachowywane. Klienta w istniejącym profilu zaktualizujesz w zakładce AnanasClient przyciskiem „Aktualizuj / włącz klienta”; poprzedni JAR otrzyma kopię zapasową.
 
-## AnanasClient .7
+## AnanasClient .11
 
-Wbudowany klient **0.37.0+ananas.7** dla **Fabric Minecraft 1.21.11** dodaje:
+Wbudowany klient **0.37.0+ananas.11** dla **Fabric Minecraft 1.21.11** zawiera:
 
-- **StreamProof / Render** — osobne okno **Minecraft - Clean Stream**, które wybierasz do udostępnienia w Discord/OBS. Nie filtruje głównego okna ani całego pulpitu. Limit wynosi 5–60 FPS (domyślnie 30); dodatkowy render może obniżyć wydajność gry.
-- **Mob Tracers / Render** — lista typów mobów, linie, ESP, nazwy, kolor, grubość, limit widocznych oraz zasięg 4–512.
+- **Shuffle Protect / Combat** — odtwarzanie kolejności hotbara po jego dokładnym przetasowaniu przez serwer. Pomija otwarte kontenery i zajęty kursor. Nie wykonano testu Rubik Cube na Craftcube.
+- **Discord** — klient nie wysyła już aktywności LiquidBounce, także przy starym ustawieniu Enabled=true. Pozostaje status AnanasLauncher i jego przełącznik Discord. Po aktualizacji klienta uruchom Minecraft ponownie.
+- **StreamProof / Render** — poprawki uruchamiania nakładek Windows i X11 oraz trzy tryby opisane poniżej.
+- **Mob Tracers / Render** — wybór typów mobów, linie, ESP, nazwy, kolor, grubość, limit widocznych i zasięg 4–512.
 
-Bez świata lub przy błędzie StreamProof wyświetla czerń albo zamyka okno. Po użyciu XRay w danym świecie obraz pozostaje czarny do ponownego wejścia z wyłączonym XRay. Ukrywanie nakładek nie cofa zmian stanu gry ani działań gracza.
+**Desktop (Windows)** wymaga Windows 10 2004+ z DWM i gry w oknie lub bezramkowym oknie (F11 wyłączone). Nakładka jest wyłączona z przechwytywania pulpitu przez API respektujące WDA_EXCLUDEFROMCAPTURE.
 
-Test okna OpenGL na Windows i Linux/Xvfb z Mesa sprawdza klasę z dystrybuowanego JAR-a, obraz testowy, czarny obraz awaryjny i konteksty. Nie wykonano testu sceny Minecrafta ani transmisji w Discordzie. Test instalatora obejmuje aktualizację build-11 do nowej wersji, migrację klienta .6 → .7 i ponowną instalację bez utraty danych.
+**Clarity Overlay (Linux X11/XWayland)** działa przy udostępnianiu zwykłego **okna Minecrafta**. Przechwytywanie całego monitora nadal pokazuje nakładkę. Po zmianie z natywnego Wayland wymagany jest restart gry.
 
-W istniejącym profilu po aktualizacji launchera wybierz **AnanasClient → Aktualizuj / włącz klienta**.
+**Clean Window** tworzy osobne okno **Minecraft - Clean Stream**, które wybierasz w Discord/OBS; pozostaje domyślne na Linuksie. StreamFPS (5–120, domyślnie 30) ogranicza częstotliwość czystego obrazu. Dodatkowy render może obniżyć FPS.
+
+Bez świata lub przy błędzie czyste wyjście jest czarne albo zamknięte. Po użyciu XRay w danym świecie pozostaje czarne do ponownego wejścia z wyłączonym XRay. Ukrywanie nakładek nie cofa zmian stanu gry ani działań gracza.
+
+CI sprawdza klasy z dystrybuowanego JAR-a i rzeczywiste piksele na Windows/DWM oraz Linux/Xvfb z Mesa: osobne okno, czarny obraz awaryjny, wykluczenie nakładki z przechwytywania pulpitu Windows i czyste okno XComposite na Linuksie. Testy obejmują zmianę rozmiaru, ukrycie i przywrócenie. Nie wykonano testu sceny Minecrafta, transmisji ani profilu w Discordzie.
+
+Test instalatora obejmuje aktualizację build-13 do nowego wydania, migrację klienta .7 → .11, ponowną instalację bez utraty danych oraz instalację klienta przez interfejs gotowego EXE na czystym profilu. W istniejącym profilu po aktualizacji launchera wybierz **AnanasClient → Aktualizuj / włącz klienta**.
 
 ## Aktualizacje w launcherze
 
